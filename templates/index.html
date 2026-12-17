@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DietMate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="i-daun" viewBox="0 0 24 24"><path d="M6 20c0-9 5-15 14-16 0 10-5 16-13 16"/><path d="M6 20c2-5 5-8 9-10"/></symbol>
+            <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+            <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></symbol>
+            <symbol id="i-garpu" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 4 0V3"/><path d="M8 3v18"/><path d="M17 3c-2 1.5-3 4-3 7h3v11"/></symbol>
+            <symbol id="i-grafik" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+            <symbol id="i-orang" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></symbol>
+            <symbol id="i-kamera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+            <symbol id="i-unggah" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="i-percik" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+            <symbol id="i-kalender" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+            <symbol id="i-panah" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+            <symbol id="i-keluar" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+        </defs>
+    </svg>
+
+    <div id="layar-muat" class="layar-tengah"><p class="redup">Memuat…</p></div>
+
+    <main id="layar-auth" class="layar-tengah" hidden>
+        <div class="kartu-auth">
+            <div class="logo-blok">
+                <span class="logo"><svg class="ikon"><use href="#i-daun"/></svg></span>
+                <div>
+                    <strong class="merek">DietMate</strong>
+                    <span class="tagline">Your Personal Diet Companion</span>
+                </div>
+            </div>
+            <h1 class="judul-auth">Selamat datang</h1>
+            <p class="sub">Masuk atau buat akun untuk memulai perjalanan dietmu.</p>
+            <form id="form-akun" class="form">
+                <label for="kolom-username">Username</label>
+                <input type="text" id="kolom-username" class="kolom-teks" autocomplete="username" required>
+                <label for="kolom-password">Password</label>
+                <input type="password" id="kolom-password" class="kolom-teks" autocomplete="current-password" required>
+                <div class="pilihan jarak">
+                    <button type="submit" class="tombol-utama">Masuk</button>
+                    <button type="button" id="tombol-daftar" class="tombol-sekunder">Daftar</button>
+                </div>
+                <p id="pesan-akun" class="pesan"></p>
+            </form>
+        </div>
+    </main>
+
+    <main id="layar-onboarding" class="layar-tengah atas" hidden>
+        <div class="kartu-auth lebar">
+            <div class="logo-blok">
+                <span class="logo"><svg class="ikon"><use href="#i-daun"/></svg></span>
+                <div>
+                    <strong class="merek">DietMate</strong>
+                    <span class="tagline">Your Personal Diet Companion</span>
+                </div>
+            </div>
+            <p class="kicker jarak" id="penanda-langkah"></p>
+
+            <div id="langkah-profil">
+                <h1 class="judul-auth">Ceritakan sedikit tentang dirimu</h1>
+                <p class="sub">Data ini dipakai untuk memperkirakan kebutuhan kalori harianmu. Program ini hanya untuk pengguna berusia 18 tahun ke atas.</p>
+                <form id="form-profil" class="form">
+                    <label for="profil-nama">Nama</label>
+                    <input type="text" id="profil-nama" class="kolom-teks" maxlength="50" required>
+                    <div class="grid-dua">
+                        <div>
+                            <label for="profil-usia">Usia (tahun)</label>
+                            <input type="number" id="profil-usia" class="kolom-teks" min="18" max="80" inputmode="numeric" placeholder="Contoh: 21" required>
+                        </div>
+                        <div>
+                            <label for="profil-jk">Jenis kelamin</label>
+                            <select id="profil-jk" class="kolom-teks" required>
+                                <option value="L">Laki-laki</option>
+                                <option value="P">Perempuan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="profil-berat">Berat badan (kg)</label>
+                            <input type="number" id="profil-berat" class="kolom-teks" min="30" max="300" step="0.1" inputmode="decimal" placeholder="Contoh: 65" required>
+                        </div>
+                        <div>
+                            <label for="profil-tinggi">Tinggi badan (cm)</label>
+                            <input type="number" id="profil-tinggi" class="kolom-teks" min="120" max="230" step="0.1" inputmode="decimal" placeholder="Contoh: 165" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="tombol-utama penuh jarak">Simpan dan lanjut</button>
+                    <p id="pesan-profil" class="pesan"></p>
+                </form>
+            </div>
+
+            <div id="langkah-program" hidden>
+                <h1 class="judul-auth">Pilih program dietmu</h1>
+                <p id="info-paket" class="sub"></p>
+                <div id="daftar-paket"></div>
+                <p id="pesan-diet" class="pesan"></p>
+                <p id="catatan-diet" class="catatan"></p>
+                <button type="button" id="tombol-kembali-profil" class="tombol-sekunder jarak">Ubah data diri</button>
+            </div>
+        </div>
+    </main>
+
+    <div id="aplikasi" class="shell" hidden>
+        <aside class="sidebar">
+            <div class="logo-blok">
+                <span class="logo"><svg class="ikon"><use href="#i-daun"/></svg></span>
+                <div>
+                    <strong class="merek">DietMate</strong>
+                    <span class="tagline">Your Personal Diet Companion</span>
+                </div>
+            </div>
+            <nav class="nav">
+                <a href="#/beranda" class="nav-item" data-nav="beranda"><svg class="ikon"><use href="#i-home"/></svg><span>Beranda</span></a>
+                <a href="#/makanan" class="nav-item" data-nav="makanan"><svg class="ikon"><use href="#i-garpu"/></svg><span>Makanan</span></a>
+                <a href="#/progres" class="nav-item" data-nav="progres"><svg class="ikon"><use href="#i-grafik"/></svg><span>Progres</span></a>
+                <a href="#/profil" class="nav-item" data-nav="profil"><svg class="ikon"><use href="#i-orang"/></svg><span>Profil</span></a>
+            </nav>
+            <div class="sidebar-bawah">
+                <div class="tips">
+                    <span class="ikon-kotak"><svg class="ikon"><use href="#i-percik"/></svg></span>
+                    <strong>Tips dari Mate</strong>
+                    <p id="tips-teks"></p>
+                </div>
+                <button type="button" id="tombol-keluar" class="keluar"><svg class="ikon kecil"><use href="#i-keluar"/></svg>Keluar dari akun</button>
+            </div>
+        </aside>
+
+        <div class="utama">
+            <header class="topbar">
+                <h2 id="judul-halaman"></h2>
+                <div class="profil-mini">
+                    <span class="avatar" id="avatar"></span>
+                    <div>
+                        <strong id="nama-pengguna"></strong>
+                        <small id="nama-program"></small>
+                    </div>
+                </div>
+            </header>
+
+            <main class="konten">
+                <section class="halaman" data-halaman="beranda">
+                    <div class="sapa">
+                        <div>
+                            <p class="kicker" id="sapa-teks"></p>
+                            <h1>Siap jalani hari yang lebih sehat?</h1>
+                            <p class="tanggal"><svg class="ikon kecil"><use href="#i-kalender"/></svg><span id="tanggal-teks"></span></p>
+                        </div>
+                        <button type="button" id="tombol-pindai" class="tombol-utama">
+                            <span class="ikon-kotak"><svg class="ikon"><use href="#i-scan"/></svg></span>
+                            Pindai Makanan
+                            <svg class="ikon"><use href="#i-panah"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="kartu">
+                        <div class="kartu-kepala">
+                            <div>
+                                <span class="label">Kalori hari ini</span>
+                                <h3 id="status-kalori"></h3>
+                            </div>
+                            <span class="pil" id="pil-persen"></span>
+                        </div>
+                        <div class="isi-kalori">
+                            <div class="ring">
+                                <svg viewBox="0 0 120 120">
+                                    <circle class="ring-latar" cx="60" cy="60" r="52"/>
+                                    <circle id="ring-isi" class="ring-isi" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/>
+                                </svg>
+                                <div class="ring-tengah">
+                                    <small>DIKONSUMSI</small>
+                                    <strong id="ring-angka">0</strong>
+                                    <small id="ring-batas"></small>
+                                </div>
+                            </div>
+                            <div class="info-daftar">
+                                <div class="info"><span><i class="titik hijau"></i>Dikonsumsi</span><strong id="info-konsumsi"></strong></div>
+                                <div class="info"><span><i class="titik abu"></i>Tersisa</span><strong id="info-sisa"></strong></div>
+                            </div>
+                        </div>
+                        <p id="peringatan-kalori" class="peringatan" hidden></p>
+                    </div>
+
+                    <div class="kartu">
+                        <span class="label">Perkembangan berat badan</span>
+                        <h3 id="berat-judul"></h3>
+                        <div class="tiga-kolom">
+                            <div><small>Awal</small><strong id="berat-awal"></strong></div>
+                            <div><small>Saat ini</small><strong id="berat-sekarang" class="hijau-teks"></strong></div>
+                            <div><small>Target</small><strong id="berat-target"></strong></div>
+                        </div>
+                        <a href="#/progres" class="tautan">Lihat detail</a>
+                    </div>
+
+                    <div class="kartu">
+                        <span class="label">Makanan hari ini</span>
+                        <div id="daftar-jenis"></div>
+                    </div>
+
+                    <p class="catatan tengah">Angka kalori adalah estimasi dan bukan saran medis.</p>
+                </section>
+
+                <section class="halaman" data-halaman="makanan" hidden>
+                    <div class="sapa">
+                        <div>
+                            <p class="kicker">Jurnal nutrisi</p>
+                            <h1>Catatan Makanan</h1>
+                        </div>
+                        <button type="button" id="tombol-pindai-2" class="tombol-utama">
+                            <span class="ikon-kotak"><svg class="ikon"><use href="#i-scan"/></svg></span>
+                            Pindai Makanan
+                        </button>
+                    </div>
+                    <div class="grid-jenis" id="kartu-jenis"></div>
+                    <div class="kartu">
+                        <div class="kartu-kepala">
+                            <h3>Rangkuman kalori hari ini</h3>
+                            <span class="redup" id="rangkuman-angka"></span>
+                        </div>
+                        <div class="bar"><div class="bar-isi" id="bar-makanan"></div></div>
+                    </div>
+                    <div class="kartu">
+                        <h3 class="judul-kartu">Semua catatan hari ini</h3>
+                        <ul class="daftar-catatan" id="daftar-catatan"></ul>
+                    </div>
+                </section>
+                
+                                    <div class="kartu" id="kartu-riwayat">
+                        <div class="kartu-kepala">
+                            <div>
+                                <span class="label">Riwayat</span>
+                                <h3>Riwayat makan</h3>
+                            </div>
+                        </div>
+
+                        <div class="filter-rentang" id="filter-riwayat">
+                            <button type="button" class="chip" data-rentang="1">Hari ini</button>
+                            <button type="button" class="chip aktif" data-rentang="7">7 hari</button>
+                            <button type="button" class="chip" data-rentang="30">30 hari</button>
+                        </div>
+                        <div class="filter-rentang" id="filter-jenis-riwayat">
+                            <button type="button" class="chip aktif" data-jenis="semua">Semua</button>
+                            <button type="button" class="chip" data-jenis="sarapan">Sarapan</button>
+                            <button type="button" class="chip" data-jenis="makan_siang">Makan Siang</button>
+                            <button type="button" class="chip" data-jenis="makan_malam">Makan Malam</button>
+                            <button type="button" class="chip" data-jenis="camilan">Camilan</button>
+                        </div>
+                        <input type="search" id="cari-riwayat" class="kolom-teks" placeholder="Cari nama makanan…" aria-label="Cari makanan">
+
+                        <div class="tiga-kolom jarak-kecil">
+                            <div><small>Makanan tercatat</small><strong id="rw-total-makanan">—</strong></div>
+                            <div><small>Hari aktif</small><strong id="rw-hari-aktif">—</strong></div>
+                            <div><small>Rata-rata kalori</small><strong id="rw-rata">—</strong></div>
+                        </div>
+
+                        <div id="daftar-riwayat"></div>
+                        <p class="info-filter" id="info-filter-riwayat"></p>
+                    </div>
+
+                <section class="halaman" data-halaman="progres" hidden>
+                    <div>
+                        <p class="kicker">Perjalanan sehatmu</p>
+                        <h1>Progres Tubuh</h1>
+                    </div>
+                    <div class="grid-tiga">
+                        <div class="kartu stat"><span class="label">Berat saat ini</span><strong id="prog-sekarang"></strong><small id="prog-turun"></small></div>
+                        <div class="kartu stat"><span class="label">Target berat</span><strong id="prog-target"></strong><small id="prog-sisa"></small></div>
+                        <div class="kartu stat"><span class="label">Hari program</span><strong id="prog-hari-ke"></strong><small id="prog-hari-sub"></small></div>
+                    </div>
+
+                    <div class="kartu" id="kartu-berat">
+                        <div class="kartu-kepala">
+                            <div>
+                                <span class="label">Berat badan</span>
+                                <h3>Perkembangan berat badan</h3>
+                            </div>
+                            <button type="button" id="tombol-catat-berat" class="tombol-utama ringkas">
+                                <svg class="ikon"><use href="#i-plus"/></svg>Catat berat badan
+                            </button>
+                        </div>
+                        <div class="tiga-kolom">
+                            <div><small>Awal</small><strong id="gb-awal">—</strong></div>
+                            <div><small>Saat ini</small><strong id="gb-sekarang" class="hijau-teks">—</strong></div>
+                            <div><small>Target</small><strong id="gb-target">—</strong></div>
+                        </div>
+                        <p class="redup jarak-kecil" id="gb-progres-teks"></p>
+                        <div class="bar"><div class="bar-isi" id="gb-progres-bar"></div></div>
+
+                        <div class="filter-rentang" id="filter-rentang">
+                            <button type="button" class="chip" data-rentang="7">7 hari</button>
+                            <button type="button" class="chip aktif" data-rentang="30">30 hari</button>
+                            <button type="button" class="chip" data-rentang="90">3 bulan</button>
+                            <button type="button" class="chip" data-rentang="semua">Semua</button>
+                        </div>
+                        <div id="grafik-berat" class="grafik"></div>
+                        <p id="peringatan-berat" class="peringatan" hidden></p>
+
+                        <h4 class="sub-judul">Catatan terbaru</h4>
+                        <ul class="daftar-catatan" id="daftar-berat"></ul>
+                    </div>
+
+                    <div class="hero-program">
+                        <span class="pil terang">Program aktif</span>
+                        <h2 id="prog-judul"></h2>
+                        <p id="prog-ringkas"></p>
+                        <div class="tiga-kolom gelap">
+                            <div><small>Batas harian</small><strong id="prog-batas-angka"></strong></div>
+                            <div><small>Defisit harian</small><strong id="prog-defisit"></strong></div>
+                            <div><small>Mulai</small><strong id="prog-mulai"></strong></div>
+                        </div>
+                        <div class="bar terang"><div class="bar-isi putih" id="prog-hari-bar"></div></div>
+                        <p class="kecil" id="prog-hari-teks"></p>
+                    </div>
+
+                    <div class="kartu">
+                        <h3 class="judul-kartu">Ganti program</h3>
+                        <p class="catatan" id="info-tdee-progres"></p>
+                        <div id="daftar-paket-progres"></div>
+                        <p id="pesan-program" class="pesan"></p>
+                        <p class="catatan" id="catatan-program"></p>
+                    </div>
+                </section>
+
+                <section class="halaman" data-halaman="profil" hidden>
+                    <div>
+                        <p class="kicker">Akunmu</p>
+                        <h1>Profil</h1>
+                    </div>
+                    <div class="kartu">
+                        <div class="profil-kepala">
+                            <span class="avatar besar" id="profil-avatar"></span>
+                            <div>
+                                <h3 id="profil-judul-nama"></h3>
+                                <p class="redup" id="profil-username"></p>
+                            </div>
+                            <span class="pil" id="profil-pil-program"></span>
+                        </div>
+                    </div>
+                    <div class="kartu">
+                        <div class="kartu-kepala">
+                            <h3>Data diri</h3>
+                            <button type="button" id="tombol-edit-profil" class="tombol-sekunder ringkas">Ubah data diri</button>
+                        </div>
+                        <div id="ringkasan-profil" class="daftar-data">
+                            <div><small>Usia</small><strong id="data-usia"></strong></div>
+                            <div><small>Jenis kelamin</small><strong id="data-jk"></strong></div>
+                            <div><small>Berat badan</small><strong id="data-berat"></strong></div>
+                            <div><small>Tinggi badan</small><strong id="data-tinggi"></strong></div>
+                        </div>
+                        <form id="form-edit-profil" class="form" hidden>
+                            <label for="edit-nama">Nama</label>
+                            <input type="text" id="edit-nama" class="kolom-teks" maxlength="50" required>
+                            <div class="grid-dua">
+                                <div>
+                                    <label for="edit-usia">Usia (tahun)</label>
+                                    <input type="number" id="edit-usia" class="kolom-teks" min="18" max="80" inputmode="numeric" required>
+                                </div>
+                                <div>
+                                    <label for="edit-jk">Jenis kelamin</label>
+                                    <select id="edit-jk" class="kolom-teks" required>
+                                        <option value="L">Laki-laki</option>
+                                        <option value="P">Perempuan</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="edit-berat">Berat badan (kg)</label>
+                                    <input type="number" id="edit-berat" class="kolom-teks" min="30" max="300" step="0.1" inputmode="decimal" required>
+                                </div>
+                                <div>
+                                    <label for="edit-tinggi">Tinggi badan (cm)</label>
+                                    <input type="number" id="edit-tinggi" class="kolom-teks" min="120" max="230" step="0.1" inputmode="decimal" required>
+                                </div>
+                            </div>
+                            <p class="catatan jarak">Setelah data diri diubah, kebutuhan kalorimu dihitung ulang dan kamu perlu memilih program lagi.</p>
+                            <div class="pilihan jarak">
+                                <button type="submit" class="tombol-utama">Simpan</button>
+                                <button type="button" id="tombol-batal-edit" class="tombol-sekunder">Batal</button>
+                            </div>
+                            <p id="pesan-edit" class="pesan"></p>
+                        </form>
+                    </div>
+                    <div class="kartu hanya-hp">
+                        <button type="button" id="tombol-keluar-2" class="tombol-sekunder penuh">Keluar dari akun</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="modal-pindai" class="modal" hidden>
+        <div class="modal-latar" id="latar-pindai"></div>
+        <div class="modal-kotak" role="dialog" aria-modal="true" aria-labelledby="judul-pindai">
+            <div class="modal-kepala">
+                <div>
+                    <p class="kicker">Pengenalan makanan berbasis AI</p>
+                    <h2 id="judul-pindai">Apa yang kamu makan?</h2>
+                </div>
+                <button type="button" id="tutup-pindai" class="tombol-ikon" aria-label="Tutup"><svg class="ikon"><use href="#i-x"/></svg></button>
+            </div>
+            <p class="sub">Ambil foto makananmu dan dapatkan estimasi kalori dalam hitungan detik.</p>
+
+            <div class="dua-kolom">
+                <div class="kartu">
+                    <div class="pilihan">
+                        <label for="input-foto" class="tombol-sekunder"><svg class="ikon"><use href="#i-unggah"/></svg>Pilih dari galeri</label>
+                        <button type="button" id="tombol-kamera" class="tombol-utama"><svg class="ikon"><use href="#i-kamera"/></svg>Buka kamera</button>
+                    </div>
+                    <input type="file" id="input-foto" accept="image/*" hidden>
+
+                    <div id="area-kamera" class="area-kamera" hidden>
+                        <video id="video-kamera" autoplay playsinline muted></video>
+                        <div class="pilihan">
+                            <button type="button" id="tombol-ambil" class="tombol-utama">Ambil foto</button>
+                            <button type="button" id="tombol-tutup" class="tombol-sekunder">Batal</button>
+                        </div>
+                    </div>
+
+                    <div id="area-hasil" hidden>
+                        <div class="kontrol" id="kontrol-kualitas" hidden>
+                            <label for="slider-kualitas">Kualitas WebP: <strong id="nilai-kualitas">70</strong>%</label>
+                            <input type="range" id="slider-kualitas" min="10" max="100" value="70">
+                        </div>
+                        <figure class="hasil">
+                            <img id="gambar-kompres" alt="Foto makanan hasil kompresi">
+                            <figcaption id="info-kompres"></figcaption>
+                        </figure>
+                        <p id="info-hemat" class="hemat"></p>
+                        <p id="status-server" class="status"></p>
+                        <p id="hasil-makanan" class="makanan"></p>
+                    </div>
+
+                                        <div class="manual">
+                        <h4 class="sub-judul">Tidak terdeteksi atau salah?</h4>
+                        <p class="catatan">Pilih makanannya secara manual dari daftar.</p>
+                        <div class="baris-manual">
+                            <select id="pilih-manual" class="kolom-teks" aria-label="Pilih makanan manual">
+                                <option value="">Memuat daftar…</option>
+                            </select>
+                            <button type="button" id="tombol-manual" class="tombol-sekunder">Tambah</button>
+                        </div>
+                    </div>
+
+                    <p class="catatan tengah jarak">Pastikan seluruh makanan terlihat jelas dan pencahayaannya cukup.</p>
+                </div>
+
+                <div class="kartu" id="kartu-hasil" hidden>
+                    <span class="pil">Perkiraan AI</span>
+                    <h3 class="judul-kartu">Hasil pengenalan</h3>
+                    <ul id="daftar-hasil" class="daftar-hasil"></ul>
+                    <div class="kotak-kalori">
+                        <span>Estimasi kalori</span>
+                        <div><strong id="total-hasil">0</strong> kkal</div>
+                    </div>
+
+                                        <label class="label-form" for="pilih-jenis">Waktu makan</label>
+                    <select id="pilih-jenis" class="kolom-teks">
+                        <option value="sarapan">Sarapan</option>
+                        <option value="makan_siang">Makan Siang</option>
+                        <option value="makan_malam">Makan Malam</option>
+                        <option value="camilan">Camilan</option>
+                    </select>
+                    <div class="jarak-kecil"></div>
+                    
+                    <button type="button" id="tombol-tambah" class="tombol-utama penuh">
+                        <svg class="ikon"><use href="#i-plus"/></svg>Tambahkan ke catatan hari ini
+                    </button>
+                    <p id="pesan-simpan" class="pesan"></p>
+                    <p class="catatan">Hasil AI hanyalah perkiraan. Kamu bisa menyesuaikan jumlah porsi sebelum disimpan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-berat" class="modal" hidden>
+        <div class="modal-latar" id="latar-berat"></div>
+        <div class="modal-kotak kecil" role="dialog" aria-modal="true" aria-labelledby="judul-berat">
+            <div class="modal-kepala">
+                <h2 id="judul-berat" class="judul-konfirmasi">Catat berat badan</h2>
+                <button type="button" id="tutup-berat" class="tombol-ikon" aria-label="Tutup"><svg class="ikon"><use href="#i-x"/></svg></button>
+            </div>
+            <form id="form-berat" class="form">
+                <label for="berat-tanggal">Tanggal</label>
+                <input type="date" id="berat-tanggal" class="kolom-teks" required>
+                <label for="berat-nilai">Berat badan (kg)</label>
+                <input type="number" id="berat-nilai" class="kolom-teks" min="30" max="300" step="0.1" inputmode="decimal" placeholder="Contoh: 68.2" required>
+                <p class="catatan jarak">Menimbang seminggu sekali sudah cukup. Berat badan bisa naik turun dari hari ke hari, yang penting tren jangka panjangnya.</p>
+                <div class="pilihan jarak">
+                    <button type="submit" class="tombol-utama">Simpan</button>
+                    <button type="button" id="batal-berat" class="tombol-sekunder">Batal</button>
+                </div>
+                <p id="pesan-berat" class="pesan"></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-konfirmasi" class="modal" hidden>
+        <div class="modal-latar" id="latar-konfirmasi"></div>
+        <div class="modal-kotak kecil" role="dialog" aria-modal="true" aria-labelledby="konfirmasi-judul">
+            <h2 id="konfirmasi-judul" class="judul-konfirmasi"></h2>
+            <div id="konfirmasi-isi" class="isi-konfirmasi"></div>
+            <div class="pilihan jarak">
+                <button type="button" id="konfirmasi-batal" class="tombol-sekunder">Batal</button>
+                <button type="button" id="konfirmasi-ok" class="tombol-utama">Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <script src="/script.js"></script>
+    <script src="/auth.js"></script>
+    <script src="/app.js"></script>
+    <script src="/berat.js"></script>
+    <script src="/riwayat.js"></script>
+</body>
+</html>
