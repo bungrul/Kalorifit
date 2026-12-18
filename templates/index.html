@@ -194,6 +194,19 @@
                         <div id="daftar-jenis"></div>
                     </div>
 
+                                        <div class="kartu kartu-streak" id="kartu-streak">
+                        <div class="streak-kepala">
+                            <div>
+                                <small class="terang">Konsisten itu hebat!</small>
+                                <h3 id="streak-judul">—</h3>
+                            </div>
+                            <span class="streak-ikon"><svg class="ikon"><use href="#i-percik"/></svg></span>
+                        </div>
+                        <div class="streak-hari" id="streak-hari"></div>
+                        <p class="streak-info">Streak menghitung hari kamu mencatat makan, bukan seberapa sedikit kamu makan.</p>
+                        <a href="#/progres" class="tautan">Lihat rekap mingguan</a>
+                    </div>
+
                     <p class="catatan tengah">Angka kalori adalah estimasi dan bukan saran medis.</p>
                 </section>
 
@@ -256,6 +269,43 @@
 
                         <h4 class="sub-judul">Catatan terbaru</h4>
                         <ul class="daftar-catatan" id="daftar-berat"></ul>
+                    </div>
+
+                                        <div class="kartu" id="kartu-rekap">
+                        <div class="kartu-kepala">
+                            <div>
+                                <span class="label">Rekap mingguan</span>
+                                <h3 id="rekap-judul">Rekap minggu ini</h3>
+                            </div>
+                        </div>
+                        <div class="filter-rentang" id="filter-rekap">
+                            <button type="button" class="chip aktif" data-minggu="0">Minggu ini</button>
+                            <button type="button" class="chip" data-minggu="1">Minggu lalu</button>
+                        </div>
+                        <p class="redup" id="rekap-rentang"></p>
+                        <div class="tiga-kolom jarak-kecil">
+                            <div><small>Hari aktif</small><strong id="rekap-aktif">—</strong></div>
+                            <div><small>Rata-rata kalori</small><strong id="rekap-rata">—</strong></div>
+                            <div><small>Perubahan berat</small><strong id="rekap-berat">—</strong></div>
+                        </div>
+                        <div id="rekap-grafik" class="grafik"></div>
+                        <div id="rekap-umpan" class="umpan-balik"></div>
+                    </div>
+
+                    <div class="kartu" id="kartu-lencana">
+                        <div class="kartu-kepala">
+                            <div>
+                                <span class="label">Lencana</span>
+                                <h3>Pencapaian konsistensi</h3>
+                            </div>
+                        </div>
+                        <div class="tiga-kolom jarak-kecil">
+                            <div><small>Streak sekarang</small><strong id="ln-streak">—</strong></div>
+                            <div><small>Streak terpanjang</small><strong id="ln-terpanjang">—</strong></div>
+                            <div><small>Total hari aktif</small><strong id="ln-total">—</strong></div>
+                        </div>
+                        <div class="grid-lencana" id="grid-lencana"></div>
+                        <p class="catatan">Lencana menghargai kebiasaan mencatat, bukan seberapa sedikit kamu makan atau seberapa cepat berat badanmu turun.</p>
                     </div>
 
                     <div class="kartu" id="kartu-riwayat">
@@ -512,5 +562,6 @@
     <script src="/app.js"></script>
     <script src="/berat.js"></script>
     <script src="/riwayat.js"></script>
+    <script src="/konsistensi.js"></script>
 </body>
 </html>

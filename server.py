@@ -726,6 +726,263 @@ def api_riwayat():
         "hari": daftar_hari,
     })
 
+NAMA_HARI = ("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
+
+
+def desimal(angka, digit=1):
+    return f"{angka:.{digit}f}".replace(".", ",")
+
+
+def hitung_streak(daftar_tanggal, sekarang):
+    ada = set(daftar_tanggal)
+
+    hari = sekarang if sekarang in ada else sekarang - timedelta(days=1)
+    streak_sekarang = 0
+    while hari in ada:
+        streak_sekarang += 1
+        hari -= timedelta(days=1)
+
+    terpanjang = 0
+    jalan = 0
+    sebelumnya = None
+    for tanggal in sorted(ada):
+        if sebelumnya is not None and (tanggal - sebelumnya).days == 1:
+            jalan += 1
+        else:
+            jalan = 1
+        terpanjang = max(terpanjang, jalan)
+        sebelumnya = tanggal
+
+    return streak_sekarang, terpanjang
+
+
+def daftar_lencana(total_catatan, hari_aktif, streak_terpanjang, jumlah_berat, progres):
+    definisi = [
+        ("langkah_pertama", "Langkah Pertama", "Catat makanan pertamamu.", total_catatan, 1),
+        ("pemula_diet", "Pemula Diet", "Aktif mencatat selama 3 hari.", hari_aktif, 3),
+        ("konsisten", "Konsisten", "Mencatat 7 hari berturut-turut.", streak_terpanjang, 7),
+        ("kebiasaan_sehat", "Kebiasaan Sehat", "Aktif mencatat selama 30 hari.", hari_aktif, 30),
+        ("penjelajah_makanan", "Penjelajah Makanan", "Mencatat 50 makanan.", total_catatan, 50),
+        ("rajin_menimbang", "Rajin Menimbang", "Mencatat berat badan 4 kali.", jumlah_berat, 4),
+        ("setengah_jalan", "Setengah Jalan", "Mencapai 50% menuju target beratmu.", progres, 50),
+        ("target_tercapai", "Target Tercapai", "Mencapai target berat dalam programmu.", progres, 100),
+    ]
+    return [
+        {
+            "kode": kode,
+            "nama": nama,
+            "deskripsi": deskripsi,
+            "nilai": min(nilai, target),
+            "target": target,
+            "terbuka": nilai >= target,
+        }
+        for kode, nama, deskripsi, nilai, target in definisi
+    ]
+
+
+@app.route("/api/konsistensi")
+def api_konsistensi():
+    id_pengguna = session.get("id_pengguna")
+    if id_pengguna is None:
+        return jsonify({"error": "Silakan masuk dulu."}), 401
+
+    sekarang = hari_ini()
+
+    with buka_db() as koneksi:
+        baris_tanggal = koneksi.execute(
+            "SELECT DISTINCT tanggal FROM catatan_makan WHERE id_pengguna = %s",
+            (id_pengguna,),
+        ).fetchall()
+        total_catatan = koneksi.execute(
+            "SELECT COUNT(*) AS n FROM catatan_makan WHERE id_pengguna = %s",
+            (id_pengguna,),
+        ).fetchone()["n"]
+        jumlah_berat = koneksi.execute(
+            "SELECT COUNT(*) AS n FROM berat_log WHERE id_pengguna = %s",
+            (id_pengguna,),
+        ).fetchone()["n"]
+
+    daftar_tanggal = [b["tanggal"] for b in baris_tanggal]
+    streak_sekarang, streak_terpanjang = hitung_streak(daftar_tanggal, sekarang)
+    hari_aktif = len(daftar_tanggal)
+
+    progres = 0
+    profil = baca_profil(id_pengguna)
+    program = baca_program(id_pengguna)
+    if profil is not None and program is not None:
+        progres = round(
+            (program["berat_awal"] - profil["berat_kg"]) / program["target_kg"] * 100
+        )
+        progres = max(0, min(100, progres))
+
+    senin = sekarang - timedelta(days=sekarang.weekday())
+    aktif = set(daftar_tanggal)
+    minggu_ini = []
+    for i in range(7):
+        tanggal = senin + timedelta(days=i)
+        minggu_ini.append({
+            "tanggal": tanggal.isoformat(),
+            "label": NAMA_HARI[i],
+            "aktif": tanggal in aktif,
+            "hari_ini": tanggal == sekarang,
+            "depan": tanggal > sekarang,
+        })
+
+    return jsonify({
+        "streak_sekarang": streak_sekarang,
+        "streak_terpanjang": streak_terpanjang,
+        "total_hari_aktif": hari_aktif,
+        "minggu_ini": minggu_ini,
+        "lencana": daftar_lencana(
+            total_catatan, hari_aktif, streak_terpanjang, jumlah_berat, progres
+        ),
+    })
+
+
+@app.route("/api/rekap")
+def api_rekap():
+    id_pengguna = session.get("id_pengguna")
+    if id_pengguna is None:
+        return jsonify({"error": "Silakan masuk dulu."}), 401
+
+    try:
+        minggu = int(request.args.get("minggu", "0"))
+    except ValueError:
+        minggu = 0
+    minggu = max(0, min(minggu, 8))
+
+    sekarang = hari_ini()
+    senin = sekarang - timedelta(days=sekarang.weekday() + 7 * minggu)
+    akhir_minggu = senin + timedelta(days=6)
+    batas_data = min(akhir_minggu, sekarang)
+    hari_berjalan = (batas_data - senin).days + 1
+
+    with buka_db() as koneksi:
+        baris = koneksi.execute(
+            "SELECT tanggal, SUM(kalori) AS total, COUNT(*) AS jumlah "
+            "FROM catatan_makan "
+            "WHERE id_pengguna = %s AND tanggal BETWEEN %s AND %s "
+            "GROUP BY tanggal",
+            (id_pengguna, senin, akhir_minggu),
+        ).fetchall()
+        sebelum = koneksi.execute(
+            "SELECT berat_kg FROM berat_log "
+            "WHERE id_pengguna = %s AND tanggal < %s "
+            "ORDER BY tanggal DESC LIMIT 1",
+            (id_pengguna, senin),
+        ).fetchone()
+        dalam = koneksi.execute(
+            "SELECT berat_kg FROM berat_log "
+            "WHERE id_pengguna = %s AND tanggal BETWEEN %s AND %s "
+            "ORDER BY tanggal",
+            (id_pengguna, senin, akhir_minggu),
+        ).fetchall()
+
+    per_tanggal = {b["tanggal"]: b for b in baris}
+    daftar_hari = []
+    hari_aktif = 0
+    total_semua = 0
+    total_makanan = 0
+    for i in range(7):
+        tanggal = senin + timedelta(days=i)
+        b = per_tanggal.get(tanggal)
+        total = round(b["total"]) if b else 0
+        jumlah = b["jumlah"] if b else 0
+        daftar_hari.append({
+            "tanggal": tanggal.isoformat(),
+            "label": NAMA_HARI[i],
+            "total": total,
+            "jumlah": jumlah,
+            "depan": tanggal > sekarang,
+        })
+        if b:
+            hari_aktif += 1
+            total_semua += total
+            total_makanan += jumlah
+
+    rata_kalori = round(total_semua / hari_aktif) if hari_aktif else 0
+
+    perubahan = None
+    if dalam:
+        akhir = dalam[-1]["berat_kg"]
+        if sebelum is not None:
+            perubahan = round(akhir - sebelum["berat_kg"], 1)
+        elif len(dalam) >= 2:
+            perubahan = round(akhir - dalam[0]["berat_kg"], 1)
+
+    profil = baca_profil(id_pengguna)
+    program = baca_program(id_pengguna)
+    batas = program["batas_kalori"] if program else None
+    minimum = 1500 if profil is not None and profil["jenis_kelamin"] == "L" else 1200
+
+    peringatan = []
+    umpan_balik = []
+
+    if perubahan is not None and perubahan < -1.0:
+        peringatan.append(
+            f"Beratmu turun {desimal(-perubahan)} kg dalam seminggu. Itu cukup cepat. "
+            "Pastikan asupanmu cukup, dan konsultasikan ke dokter atau ahli gizi "
+            "bila kamu merasa lemas atau pusing."
+        )
+    if hari_aktif >= 3 and rata_kalori < minimum:
+        peringatan.append(
+            f"Rata-rata kalori yang tercatat ({rata_kalori} kkal) cukup rendah. "
+            "Kalau itu memang semua yang kamu makan, pastikan asupanmu cukup. "
+            "Kalau belum semua tercatat, tidak apa-apa."
+        )
+
+    if hari_aktif == 0:
+        umpan_balik.append(
+            "Belum ada catatan di minggu ini. Tidak apa-apa, kamu bisa mulai kapan saja."
+            if minggu == 0
+            else "Tidak ada catatan makan di minggu itu."
+        )
+    elif peringatan:
+        umpan_balik.append(f"Kamu mencatat {hari_aktif} dari {hari_berjalan} hari.")
+    elif hari_aktif == hari_berjalan:
+        umpan_balik.append(
+            f"Luar biasa! Kamu mencatat setiap hari ({hari_aktif} dari {hari_berjalan} hari)."
+        )
+    elif hari_aktif / hari_berjalan >= 0.6:
+        umpan_balik.append(
+            f"Bagus! Kamu mencatat {hari_aktif} dari {hari_berjalan} hari. Pertahankan ritmenya."
+        )
+    else:
+        umpan_balik.append(
+            f"Kamu sudah mulai: {hari_aktif} dari {hari_berjalan} hari tercatat. "
+            "Coba tambah satu hari lagi berikutnya."
+        )
+
+    if perubahan is not None and perubahan >= -1.0:
+        if perubahan <= -0.1:
+            umpan_balik.append(f"Berat badanmu turun {desimal(-perubahan)} kg minggu ini.")
+        elif perubahan >= 0.1:
+            umpan_balik.append(
+                f"Berat badanmu naik {desimal(perubahan)} kg. Itu wajar, berat badan bisa "
+                "naik turun. Lihat tren beberapa minggu."
+            )
+        else:
+            umpan_balik.append("Berat badanmu stabil minggu ini.")
+    elif perubahan is None and hari_aktif > 0 and minggu == 0:
+        umpan_balik.append("Jangan lupa menimbang berat badan seminggu sekali.")
+
+    return jsonify({
+        "minggu": minggu,
+        "senin": senin.isoformat(),
+        "akhir_minggu": akhir_minggu.isoformat(),
+        "batas": batas,
+        "hari": daftar_hari,
+        "ringkasan": {
+            "hari_aktif": hari_aktif,
+            "hari_berjalan": hari_berjalan,
+            "total_makanan": total_makanan,
+            "rata_kalori": rata_kalori,
+            "perubahan_berat": perubahan,
+        },
+        "umpan_balik": umpan_balik,
+        "peringatan": peringatan,
+    })
+
 @app.route("/")
 def beranda():
     return render_template("index.html")

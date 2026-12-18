@@ -391,3 +391,35 @@ body.modal-terbuka { overflow: hidden; }
     .fab-pindai { left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); }
     .konten { padding-bottom: 170px; }
 }
+
+/* Streak */
+.kartu-streak { background: var(--hijau-tua); color: #fff; border-color: var(--hijau-tua); }
+.kartu-streak .terang { color: rgba(255, 255, 255, 0.75); font-size: 13px; }
+.kartu-streak h3 { color: #fff; font-size: 26px; font-weight: 800; margin-top: 2px; }
+.streak-kepala { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.streak-ikon { width: 44px; height: 44px; border-radius: 14px; background: rgba(255, 255, 255, 0.14); display: grid; place-items: center; color: #ffd27a; flex: none; }
+.streak-hari { display: flex; justify-content: space-between; gap: 6px; margin: 18px 0 14px; }
+.streak-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: rgba(255, 255, 255, 0.7); font-weight: 700; }
+.streak-bulat { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.3); display: grid; place-items: center; font-size: 14px; color: #fff; }
+.streak-bulat.aktif { background: var(--hijau); border-color: var(--hijau); }
+.streak-bulat.hari-ini { border-color: #fff; }
+.streak-bulat.depan { opacity: 0.4; }
+.streak-info { font-size: 12.5px; color: rgba(255, 255, 255, 0.75); }
+.kartu-streak .tautan { color: #9be0b8; display: inline-block; margin-top: 10px; }
+
+/* Lencana */
+.grid-lencana { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+.lencana { border: 1px solid var(--garis); border-radius: 18px; padding: 14px; background: #fff; text-align: center; }
+.lencana-ikon { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 8px; display: grid; place-items: center; background: var(--hijau-muda); color: var(--hijau-tua); }
+.lencana strong { display: block; font-size: 14px; }
+.lencana small { display: block; margin-top: 2px; min-height: 32px; }
+.lencana .bar { height: 6px; margin-top: 10px; }
+.lencana.terkunci { background: #f5f7f5; }
+.lencana.terkunci .lencana-ikon { background: #e4e8e5; color: #9aa39d; }
+.lencana.terkunci strong { color: var(--redup); }
+.lencana.baru { animation: pop 0.6s ease; box-shadow: 0 0 0 3px var(--hijau-muda); }
+@keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+/* Rekap */
+.umpan-balik p { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--hijau-muda); color: var(--hijau-tua); font-size: 13.5px; font-weight: 500; }
+.umpan-balik p.peringatan-teks { background: var(--oranye-muda); color: #9a5b0b; }
