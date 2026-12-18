@@ -11,8 +11,7 @@
     const HALAMAN = {
         beranda: "Ringkasan Hari Ini",
         makanan: "Catatan Makanan",
-        progres: "Progres Tubuh",
-        profil: "Profil"
+        progres: "Progres Tubuh"
     };
 
     const INFO_MODE = {
@@ -57,10 +56,10 @@
 
     const judulHalaman = $("judul-halaman");
     const avatar = $("avatar");
-    const namaPengguna = $("nama-pengguna");
-    const namaProgram = $("nama-program");
     const tipsTeks = $("tips-teks");
     const toast = $("toast");
+    const tombolPindai = $("tombol-pindai");
+    const drawerProfil = $("drawer-profil");
 
     const sapaTeks = $("sapa-teks");
     const tanggalTeks = $("tanggal-teks");
@@ -232,10 +231,11 @@
             if (typeof tutupKamera === "function") { tutupKamera(); }
             tutupModal("modal-pindai");
             tutupModal("modal-berat");
+            tutupDrawerProfil();
         }
     }
 
-    /* ---------- Jendela (modal) ---------- */
+    /* ---------- Jendela (modal) dan panel profil ---------- */
 
     function bukaModal(id) {
         $(id).hidden = false;
@@ -244,6 +244,20 @@
 
     function tutupModal(id) {
         $(id).hidden = true;
+        if (document.querySelectorAll(".modal:not([hidden])").length === 0 && drawerProfil.hidden) {
+            document.body.classList.remove("modal-terbuka");
+        }
+    }
+
+    function bukaDrawerProfil() {
+        renderProfil();
+        drawerProfil.hidden = false;
+        document.body.classList.add("modal-terbuka");
+    }
+
+    function tutupDrawerProfil() {
+        if (drawerProfil.hidden) { return; }
+        drawerProfil.hidden = true;
         if (document.querySelectorAll(".modal:not([hidden])").length === 0) {
             document.body.classList.remove("modal-terbuka");
         }
@@ -481,8 +495,6 @@
 
     function isiKepala() {
         avatar.textContent = inisial(state.profil.nama);
-        namaPengguna.textContent = state.profil.nama;
-        namaProgram.textContent = "Program " + state.program.nama_mode;
     }
 
     async function masukAplikasi() {
@@ -503,13 +515,13 @@
             a.classList.toggle("aktif", a.dataset.nav === nama);
         });
         judulHalaman.textContent = HALAMAN[nama];
+        tombolPindai.hidden = nama !== "beranda";
 
         if (nama === "beranda" || nama === "makanan") { muatHariIni(); }
         if (nama === "progres") {
             renderProgres();
             muatPaketProgres();
         }
-        if (nama === "profil") { renderProfil(); }
         window.scrollTo(0, 0);
     }
 
@@ -660,6 +672,7 @@
             baris.append(teks, hapus);
             daftarCatatan.appendChild(baris);
         });
+
         window.dispatchEvent(new CustomEvent("makanan-dirender"));
     }
 
@@ -1052,8 +1065,11 @@
         tampilkanOnboardingProfil(state.profil);
     });
 
-    $("tombol-pindai").addEventListener("click", bukaPindai);
-    $("tombol-pindai-2").addEventListener("click", bukaPindai);
+    avatar.addEventListener("click", bukaDrawerProfil);
+    $("tutup-profil").addEventListener("click", tutupDrawerProfil);
+    $("latar-profil").addEventListener("click", tutupDrawerProfil);
+
+    tombolPindai.addEventListener("click", bukaPindai);
     $("tutup-pindai").addEventListener("click", tutupPindai);
     $("latar-pindai").addEventListener("click", tutupPindai);
     $("tombol-manual").addEventListener("click", tambahManual);
@@ -1069,6 +1085,8 @@
             selesaikanKonfirmasi(false);
         } else if (!$("modal-pindai").hidden) {
             tutupPindai();
+        } else if (!drawerProfil.hidden) {
+            tutupDrawerProfil();
         }
     });
 
@@ -1081,10 +1099,10 @@
         }
     });
 
-        window.addEventListener("catatan-berubah", function () {
+    window.addEventListener("catatan-berubah", function () {
         muatHariIni();
     });
-    
+
     window.addEventListener("akun-masuk", mulai);
     window.addEventListener("hashchange", function () {
         if (!aplikasi.hidden) { arahkan(); }

@@ -8,7 +8,7 @@
         camilan: "Camilan"
     };
 
-    const halamanMakanan = document.querySelector('[data-halaman="makanan"]');
+    const halamanRiwayat = document.querySelector('[data-halaman="progres"]');
     const filterRiwayat = $("filter-riwayat");
     const filterJenisRiwayat = $("filter-jenis-riwayat");
     const cariRiwayat = $("cari-riwayat");
@@ -135,7 +135,7 @@
     }
 
     async function muat() {
-        if (halamanMakanan.hidden) { return; }
+        if (halamanRiwayat.hidden) { return; }
         if (sedangMuat) {
             perluUlang = true;
             return;
@@ -193,8 +193,8 @@
 
     cariRiwayat.addEventListener("input", render);
 
-    window.addEventListener("makanan-dirender", muat);
+    window.addEventListener("tampilan-dirender", muat);
     window.addEventListener("hashchange", function () {
-        if (window.location.hash === "#/makanan") { muat(); }
+        if (window.location.hash === "#/progres") { muat(); }
     });
 })();

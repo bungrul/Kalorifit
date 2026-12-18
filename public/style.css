@@ -357,3 +357,37 @@ body.modal-terbuka { overflow: hidden; }
 .label-jenis { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--hijau-muda); color: var(--hijau-tua); margin-right: 6px; }
 #cari-riwayat { margin-top: 6px; }
 .info-filter { font-size: 12.5px; color: var(--redup); margin-top: 14px; }
+
+/* Avatar sebagai tombol profil */
+.tombol-avatar { border: 0; cursor: pointer; padding: 0; font-family: inherit; }
+.tombol-avatar:hover { background: #d7ecde; }
+
+/* Tombol pindai melayang (bawah tengah layar) */
+.fab-pindai {
+    position: fixed; z-index: 15; bottom: 24px; left: calc(50% + 127px); transform: translateX(-50%);
+    display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 999px;
+    background: var(--hijau-tua); color: #fff; padding: 10px 24px 10px 10px;
+    font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 12px 30px rgba(36, 92, 67, 0.35); white-space: nowrap;
+}
+.fab-pindai:hover { background: #1d4c37; }
+.fab-pindai[hidden] { display: none; }
+.konten { padding-bottom: 120px; }
+
+/* Panel profil (geser dari kanan) */
+.drawer { position: fixed; inset: 0; z-index: 45; }
+.drawer-latar { position: absolute; inset: 0; background: rgba(20, 38, 29, 0.45); backdrop-filter: blur(3px); }
+.drawer-panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%);
+    background: var(--latar); padding: 22px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 16px;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.2); animation: geser 0.3s ease;
+}
+@keyframes geser { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.drawer-kepala { display: flex; justify-content: space-between; align-items: center; }
+.drawer-kepala h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+
+@media (max-width: 900px) {
+    .fab-pindai { left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .konten { padding-bottom: 170px; }
+}
