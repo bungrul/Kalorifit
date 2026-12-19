@@ -19,7 +19,13 @@ app = Flask(__name__, static_folder="public", static_url_path="")
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(24)
+import hashlib
+
+_sumber_kunci = os.environ.get("SECRET_KEY") or os.environ.get("DATABASE_URL")
+if _sumber_kunci:
+    app.secret_key = hashlib.sha256(("dietmate:" + _sumber_kunci).encode()).digest()
+else:
+    app.secret_key = os.urandom(24)
 
 MODEL_AI = "gemini-3.6-flash"
 
